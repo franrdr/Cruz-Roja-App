@@ -3,8 +3,12 @@
 Este documento traduce las 17 entidades de la app preliminar de Base44 (guardadas tal cual en
 [`docs/base44/entities`](base44/entities)) al modelo que usará la nueva aplicación en C#.
 
-**Estado:** borrador para revisión. Nada de esto es definitivo hasta resolver las
-[preguntas abiertas](#preguntas-abiertas).
+**Estado:** borrador para revisión. Las decisiones tomadas están en
+[Decisiones](#decisiones); quedan algunas [preguntas abiertas](#preguntas-abiertas).
+
+**Objetivo de la app:** gestionar el almacén de medicamentos y productos sanitarios del
+departamento de **Socorros y Emergencias** y los **servicios** de ese departamento
+(preventivos y guardias). Primer usuario: Cruz Roja Noia; preparada para más asambleas.
 
 ## Principios
 
@@ -22,6 +26,18 @@ Este documento traduce las 17 entidades de la app preliminar de Base44 (guardada
    ampliarlas (organizaciones, categorías, roles de función, síntomas).
 7. **Privacidad (RGPD) desde el diseño** para los datos de salud y DNI.
 
+## Multi-asamblea
+
+**`Asamblea`** *(nuevo)* — `Nombre` (p. ej. "Cruz Roja Noia"), `Provincia`, `Activa`.
+
+- Las entidades operativas (bases, usuarios, vehículos, botiquines, almacenes, stock,
+  movimientos, servicios, actividades, atenciones, notificaciones…) llevan `AsambleaId`.
+- Un filtro global en la capa de datos hace que **cada usuario solo vea los datos de su
+  asamblea**; un rol `AdministradorGlobal` puede gestionar varias.
+- El **catálogo de productos** (`Producto`, `CodigoBarras`, `CategoriaProducto`) y los
+  catálogos generales (`Organizacion`, `Sintoma`) son **compartidos** entre asambleas: el CN
+  de un medicamento es el mismo en todas. Cada asamblea puede añadir los suyos.
+
 ## Campos comunes (`EntidadBase`)
 
 Toda entidad hereda de:
@@ -38,6 +54,9 @@ Toda entidad hereda de:
 
 ```mermaid
 erDiagram
+    Asamblea ||--o{ Base : "tiene"
+    Asamblea ||--o{ Usuario : "miembros"
+    Asamblea ||--o{ Servicio : "organiza"
     Base ||--o{ Usuario : "pertenecen"
     Base ||--o{ Vehiculo : "asignados"
     Base ||--o{ Almacen : "tiene"
@@ -70,6 +89,8 @@ erDiagram
     Botiquin ||--|| Ubicacion : "es"
     Almacen ||--|| Ubicacion : "es"
 
+    Botiquin }o--|| Base : "se guarda en"
+    Botiquin }o--o| Vehiculo : "asignado a"
     Botiquin ||--o{ Compartimento : ""
     Botiquin ||--o{ RevisionBotiquin : "historial"
     Compartimento ||--o{ MaterialPrevisto : ""
@@ -87,7 +108,9 @@ erDiagram
 
 **`Usuario`** (antes `User`)
 - `Email`, `NombreCompleto`, `Telefono`
-- `TipoProfesional`: Medico, Enfermero, Farmaceutico, Tes, Tecnico, Voluntario
+- `AsambleaId` → `Asamblea`
+- `TipoProfesional`: Medico, Enfermero, Farmaceutico, Tes (Técnico en Emergencias Sanitarias — el antiguo `tecnico`), Voluntario
+- Inicio de sesión con **usuario y contraseña** (ASP.NET Core Identity), con recuperación de contraseña por email; se podrá añadir Microsoft Entra ID más adelante sin cambiar el modelo
 - `Rol` (permisos en la app): Gestor, Autorizado, Basico — sustituye a `nivel_permiso` y al `role` admin/user de Base44
 - `NumeroColegiado` — **obligatorio solo** para Medico/Enfermero/Farmaceutico (en Base44 era obligatorio para todos)
 - `BaseId` → `Base` *(nuevo)*
@@ -110,7 +133,9 @@ repetida en `RecursoServicio` y `PuntoMapaServicio`.
 `Estado` (Planificado, EnCurso, Completado, Cancelado — unificado; en Base44 uno era masculino y otro femenino), `Observaciones`.
 
 **`Servicio`** : EventoPlanificado
-- `Tipo`: Preventivo, Ambulancia
+- `Tipo`:
+  - **Preventivo** — dispositivo de riesgo previsible (eventos, conciertos, pruebas deportivas…) con **varias unidades** asignadas, entre ellas ambulancias. Usa recursos, mapa, rutas, puntos y seguimiento GPS.
+  - **Guardia** (antes `ambulancia`) — turno de guardia para atender urgencias, normalmente una unidad con su dotación. Usa recursos y atenciones; el mapa es opcional.
 - `CodigoAcceso` *(nuevo: para el acceso rápido de unidades por código/QR — pantalla `AccesoUnidades`)*
 - ~~`vehiculo_id`~~, ~~`personal_asignado`~~ → sustituidos por `RecursoServicio`
 
@@ -188,7 +213,11 @@ sola clave foránea validada.
 
 **`Botiquin`** (es una `Ubicacion`)
 - `Nombre`, `Tipo` (Basico, Avanzado, Emergencias, Portatil), `ResponsableId`
-- Ubicación física: `VehiculoId?` / `BaseId?` / texto libre *(pendiente de confirmar)*
+- `BaseId` → `Base` (obligatorio): donde se guarda
+- `VehiculoAsignadoId?` → `Vehiculo`: vehículo al que va asignado (casi siempre)
+- `AsignacionPermanente` (bool): el botiquín vive siempre en ese vehículo
+- `UbicacionDetalle` (texto opcional, p. ej. "armario 2")
+- El historial de asignaciones a vehículos se guarda para saber dónde estaba cada botiquín en cada servicio
 - `TieneAmpulario`, `TieneDesa` (antes array `organizacion`)
 - `ProximaRevision`; `Estado` **calculado** a partir de la última revisión y del stock real vs previsto
 - `Compartimento` *(entidad)*: `BotiquinId`, `Nombre`, `Descripcion`, `Orden`
@@ -205,7 +234,8 @@ previsto / encontrado / repuesto / caducado, `Observaciones`. Lo repuesto genera
 - `RevisionVehiculo` *(nuevo)*: historial de checklist de material (sustituye `ultima_revision_material` / `responsable_revision`)
 
 **`LecturaAmbiental`**
-- `UbicacionId` (almacén, vehículo o nevera), `Temperatura`, `Humedad`, `Fecha`, `RegistradoPorId`, `Origen` (Manual, Sensor), `Observaciones`
+- `UbicacionId` (almacén, vehículo o nevera), `Temperatura`, `Humedad`, `Fecha`, `RegistradoPorId`, `Observaciones`
+- Registro **manual** (formulario rápido; recordatorio diario opcional). Se deja un campo `Origen` (Manual por defecto) por si algún día se añaden sensores.
 - Rangos permitidos por ubicación (`TempMin/Max`, `HumedadMax`) → alerta si se sale
 
 ### 6. Notificaciones
@@ -235,12 +265,19 @@ En Base44 `leida` era un único campo compartido: si un gestor la leía, desapar
 | Una toma de constantes | Varias tomas con hora |
 | Listas fijas (organizaciones, categorías) | Catálogos editables |
 
+## Decisiones
+
+| # | Tema | Decisión |
+|---|---|---|
+| 1 | Tipos de servicio | **Preventivo** (riesgo previsible, varias unidades) y **Guardia** (turno para urgencias) |
+| 2 | Botiquines | Se guardan en una **base** y se **asignan a un vehículo** (casi siempre); algunos de forma permanente |
+| 3 | Temperatura/humedad | **Registro manual** |
+| 4 | Tipo profesional | `tecnico` pasa a **TES** (Técnico en Emergencias Sanitarias) |
+| 5 | Inicio de sesión | **Usuario y contraseña** para empezar |
+| 6 | Ámbito | Cruz Roja Noia primero, **preparada para varias asambleas** |
+
 ## Preguntas abiertas
 
-1. **Tipos de servicio:** ¿qué diferencia hay en la práctica entre un servicio "preventivo" y uno "ambulancia"?
-2. **Ubicación del botiquín:** ¿siempre está en un vehículo o una base, o puede ser un sitio libre?
-3. **Lecturas ambientales:** ¿se toman a mano o hay termómetros/registradores?
-4. **TES:** ¿separarlo de "técnico" en el tipo de profesional?
-5. **Inicio de sesión:** ¿cuentas propias (email/contraseña) o cuentas corporativas de Cruz Roja (Microsoft Entra ID)?
-6. **Ámbito:** ¿la usará una sola asamblea/base o varias? (afecta a si los datos se separan por asamblea)
-7. **Nombre de la app:** el de Base44 era "Cruz Roja Stock Manager".
+1. **Nombre de la app.** Objetivo: almacén sanitario + servicios de Socorros y Emergencias. Ideas: *SocorrosApp*, *CR Socorros*, *Botica* (almacén) + *Dispositivo* (servicios)…
+2. **Acceso de unidades en el terreno** (`AccesoUnidades`): ¿con su usuario, con un código del servicio o eligiendo de una lista?
+3. **Guardias:** ¿se registran también las atenciones de una guardia con el mismo parte que en un preventivo?
