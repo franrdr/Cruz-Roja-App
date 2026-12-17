@@ -60,7 +60,8 @@ public static class InventarioEndpoints
             var ids = r.Valor!.Select(m => m.Id).ToList();
             var guardados = await db.Movimientos.Include(m => m.Producto).Include(m => m.OrigenUbicacion)
                 .Include(m => m.DestinoUbicacion).Where(m => ids.Contains(m.Id)).ToListAsync();
-            return TypedResults.Ok(guardados.Select(ADto).ToList());
+            // Mismo orden en que se registraron (FEFO: primero el lote que caduca antes).
+            return TypedResults.Ok(guardados.OrderBy(m => ids.IndexOf(m.Id)).Select(ADto).ToList());
         }).RequireAuthorization(Politicas.Operacion);
     }
 
