@@ -1,0 +1,9 @@
+<div class="logo-cruz" style="width:@(Tamano)px;height:@(Tamano)px" aria-hidden="true">
+    <svg viewBox="0 0 24 24" width="@(Tamano * 0.62)" height="@(Tamano * 0.62)">
+        <path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z" fill="#fff" />
+    </svg>
+</div>
+
+@code {
+    [Parameter] public int Tamano { get; set; } = 40;
+}

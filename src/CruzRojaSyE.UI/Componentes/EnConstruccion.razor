@@ -1,0 +1,15 @@
+<div class="tarjeta en-construccion">
+    <Icono Nombre="@Icono" Tamano="40" />
+    <h2>@Titulo</h2>
+    <p>Esta sección se está trasladando desde la versión de Base44.</p>
+    @if (!string.IsNullOrEmpty(Detalle))
+    {
+        <p class="texto-suave">@Detalle</p>
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public string Titulo { get; set; } = "";
+    [Parameter] public string Icono { get; set; } = "carpeta";
+    [Parameter] public string? Detalle { get; set; }
+}

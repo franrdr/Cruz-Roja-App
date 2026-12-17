@@ -1,0 +1,151 @@
+﻿@inherits LayoutComponentBase
+@implements IDisposable
+@inject SesionService Sesion
+@inject NavigationManager Nav
+
+@if (!_listo)
+{
+    <div class="cargando-pantalla"><div class="spinner"></div></div>
+}
+else if (Sesion.Usuario is { } usuario)
+{
+    <div class="app @(_menuAbierto ? "menu-abierto" : "")">
+        <aside class="barra-lateral">
+            <div class="barra-cabecera">
+                <LogoCruz Tamano="40" />
+                <div>
+                    <div class="barra-titulo">@usuario.AsambleaNombre</div>
+                    <div class="barra-subtitulo">Socorros y Emergencias</div>
+                </div>
+                <button class="boton-icono solo-movil" @onclick="() => _menuAbierto = false" aria-label="Cerrar menú">
+                    <Icono Nombre="cerrar" />
+                </button>
+            </div>
+
+            <nav class="barra-menu" @onclick="() => _menuAbierto = false">
+                <div class="barra-grupo">Navegación</div>
+                @foreach (var item in Principal)
+                {
+                    <NavLink class="barra-enlace" href="@item.Url" Match="@(item.Url == "" ? NavLinkMatch.All : NavLinkMatch.Prefix)">
+                        <Icono Nombre="@item.Icono" /> <span>@item.Titulo</span>
+                    </NavLink>
+                }
+
+                @if (Sesion.PuedeGestionar)
+                {
+                    <button class="barra-enlace barra-desplegable @(_variosAbierto ? "abierto" : "")"
+                            @onclick="AlternarVarios" @onclick:stopPropagation>
+                        <Icono Nombre="carpeta" /> <span>Varios</span>
+                        <Icono Nombre="abajo" Tamano="16" Clase="flecha" />
+                    </button>
+                    @if (_variosAbierto)
+                    {
+                        <div class="barra-submenu">
+                            @foreach (var item in Varios)
+                            {
+                                <NavLink class="barra-enlace" href="@item.Url">
+                                    <Icono Nombre="@item.Icono" /> <span>@item.Titulo</span>
+                                </NavLink>
+                            }
+                        </div>
+                    }
+                }
+            </nav>
+
+            <div class="barra-pie">
+                <div class="usuario">
+                    <div class="usuario-avatar">@Iniciales(usuario.NombreCompleto)</div>
+                    <div class="usuario-datos">
+                        <div class="usuario-nombre">@usuario.NombreCompleto</div>
+                        <div class="usuario-email">@usuario.Email</div>
+                    </div>
+                </div>
+                <div class="usuario-etiquetas">
+                    <span class="etiqueta etiqueta-contorno">@Textos.Nombre(usuario.TipoProfesional)</span>
+                    <span class="etiqueta rol-@usuario.Rol.ToLowerInvariant()">@Textos.NombreRol(usuario.Rol)</span>
+                    <button class="boton-salir" @onclick="CerrarSesion" title="Cerrar sesión">
+                        <Icono Nombre="salir" Tamano="16" /> Salir
+                    </button>
+                </div>
+            </div>
+        </aside>
+
+        <div class="fondo-menu" @onclick="() => _menuAbierto = false"></div>
+
+        <main class="contenido">
+            <header class="cabecera-movil">
+                <button class="boton-icono" @onclick="() => _menuAbierto = true" aria-label="Abrir menú">
+                    <Icono Nombre="menu" />
+                </button>
+                <LogoCruz Tamano="32" />
+                <span class="cabecera-titulo">@usuario.AsambleaNombre</span>
+            </header>
+            <div class="pagina">
+                @Body
+            </div>
+        </main>
+    </div>
+}
+
+<div id="blazor-error-ui" data-nosnippet>
+    Se ha producido un error inesperado.
+    <a href="." class="reload">Recargar</a>
+    <span class="dismiss">🗙</span>
+</div>
+
+@code {
+    private record ItemMenu(string Titulo, string Url, string Icono);
+
+    private static readonly ItemMenu[] Principal =
+    [
+        new("Panel Principal", "", "panel"),
+        new("Almacén", "almacen", "almacen"),
+        new("Vehículos", "vehiculos", "vehiculo"),
+        new("Botiquines", "botiquines", "botiquin"),
+        new("Comunicaciones", "comunicaciones", "radio"),
+        new("Servicios", "servicios", "servicios"),
+        new("Productos", "productos", "buscar"),
+    ];
+
+    private static readonly ItemMenu[] Varios =
+    [
+        new("Base", "base", "base"),
+        new("Usuarios", "usuarios", "usuarios"),
+        new("Configuración", "configuracion", "ajustes"),
+    ];
+
+    private bool _listo;
+    private bool _menuAbierto;
+    private bool _variosAbierto;
+
+    protected override async Task OnInitializedAsync()
+    {
+        Sesion.Cambio += AlCambiarSesion;
+        await Sesion.InicializarAsync();
+        _listo = true;
+        var ruta = Nav.ToBaseRelativePath(Nav.Uri);
+        _variosAbierto = Varios.Any(v => ruta.StartsWith(v.Url));
+        if (!Sesion.Autenticado) IrALogin();
+    }
+
+    private void AlternarVarios() => _variosAbierto = !_variosAbierto;
+
+    private void AlCambiarSesion()
+    {
+        if (!Sesion.Autenticado) IrALogin();
+        else InvokeAsync(StateHasChanged);
+    }
+
+    private void IrALogin()
+    {
+        var ruta = Nav.ToBaseRelativePath(Nav.Uri);
+        Nav.NavigateTo(string.IsNullOrEmpty(ruta) ? "login" : $"login?volver={Uri.EscapeDataString(ruta)}");
+    }
+
+    private async Task CerrarSesion() => await Sesion.CerrarAsync();
+
+    private static string Iniciales(string nombre) =>
+        string.Concat(nombre.Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(p => char.ToUpperInvariant(p[0])));
+
+    public void Dispose() => Sesion.Cambio -= AlCambiarSesion;
+}
