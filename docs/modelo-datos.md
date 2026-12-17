@@ -1,4 +1,6 @@
-# Modelo de datos — propuesta para la versión C# (.NET)
+# Cruz Roja SyE — Modelo de datos
+
+Propuesta para la versión C# (.NET).
 
 Este documento traduce las 17 entidades de la app preliminar de Base44 (guardadas tal cual en
 [`docs/base44/entities`](base44/entities)) al modelo que usará la nueva aplicación en C#.
@@ -275,9 +277,9 @@ En Base44 `leida` era un único campo compartido: si un gestor la leía, desapar
 | 4 | Tipo profesional | `tecnico` pasa a **TES** (Técnico en Emergencias Sanitarias) |
 | 5 | Inicio de sesión | **Usuario y contraseña** para empezar |
 | 6 | Ámbito | Cruz Roja Noia primero, **preparada para varias asambleas** |
+| 7 | Nombre | **Cruz Roja SyE** (Socorros y Emergencias). Nombre técnico de la solución: `CruzRojaSyE` |
 
 ## Preguntas abiertas
 
-1. **Nombre de la app.** Objetivo: almacén sanitario + servicios de Socorros y Emergencias. Ideas: *SocorrosApp*, *CR Socorros*, *Botica* (almacén) + *Dispositivo* (servicios)…
-2. **Acceso de unidades en el terreno** (`AccesoUnidades`): ¿con su usuario, con un código del servicio o eligiendo de una lista?
-3. **Guardias:** ¿se registran también las atenciones de una guardia con el mismo parte que en un preventivo?
+1. **Acceso de unidades en el terreno** (`AccesoUnidades`): ¿con su usuario, con un código del servicio o eligiendo de una lista?
+2. **Guardias:** ¿se registran también las atenciones de una guardia con el mismo parte que en un preventivo?
