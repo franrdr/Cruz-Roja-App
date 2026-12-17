@@ -278,8 +278,8 @@ En Base44 `leida` era un único campo compartido: si un gestor la leía, desapar
 | 5 | Inicio de sesión | **Usuario y contraseña** para empezar |
 | 6 | Ámbito | Cruz Roja Noia primero, **preparada para varias asambleas** |
 | 7 | Nombre | **Cruz Roja SyE** (Socorros y Emergencias). Nombre técnico de la solución: `CruzRojaSyE` |
+| 8 | Parte de atención | **El mismo** para preventivos y guardias (`PacienteAtencion` → `ServicioId` de cualquier tipo) |
 
 ## Preguntas abiertas
 
 1. **Acceso de unidades en el terreno** (`AccesoUnidades`): ¿con su usuario, con un código del servicio o eligiendo de una lista?
-2. **Guardias:** ¿se registran también las atenciones de una guardia con el mismo parte que en un preventivo?
