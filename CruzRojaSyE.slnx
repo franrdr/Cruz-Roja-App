@@ -1,0 +1,17 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/CruzRojaSyE.Domain/CruzRojaSyE.Domain.csproj" />
+    <Project Path="src/CruzRojaSyE.Contracts/CruzRojaSyE.Contracts.csproj" />
+    <Project Path="src/CruzRojaSyE.Api/CruzRojaSyE.Api.csproj" />
+    <Project Path="src/CruzRojaSyE.UI/CruzRojaSyE.UI.csproj" />
+    <Project Path="src/CruzRojaSyE.Web/CruzRojaSyE.Web.csproj" />
+    <Project Path="src/CruzRojaSyE.App/CruzRojaSyE.App.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/CruzRojaSyE.Api.Tests/CruzRojaSyE.Api.Tests.csproj" />
+  </Folder>
+  <Folder Name="/docs/">
+    <File Path="docs/modelo-datos.md" />
+    <File Path="README.md" />
+  </Folder>
+</Solution>

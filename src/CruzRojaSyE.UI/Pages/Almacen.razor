@@ -1,0 +1,287 @@
+@page "/almacen"
+@inject ApiClient Api
+@inject SesionService Sesion
+
+<PageTitle>Almacén · Cruz Roja SyE</PageTitle>
+
+<div class="cabecera-pagina">
+    <div>
+        <h1>Almacén</h1>
+        <p class="texto-suave">Stock por lote y ubicación. El stock solo cambia registrando movimientos.</p>
+    </div>
+    @if (Sesion.PuedeOperar)
+    {
+        <button class="boton boton-primario" @onclick="AbrirMovimiento"><Icono Nombre="mas" Tamano="18" /> Nuevo movimiento</button>
+    }
+</div>
+
+@if (_mensaje is not null)
+{
+    <div class="alerta alerta-exito">@_mensaje</div>
+}
+
+<div class="filtros">
+    <select class="entrada" @bind="FiltroUbicacion" @bind:after="Cargar">
+        <option value="">Todas las ubicaciones</option>
+        @foreach (var u in _ubicaciones)
+        {
+            <option value="@u.Id">@u.Nombre (@Textos.Nombre(u.Tipo))</option>
+        }
+    </select>
+    <select class="entrada" @bind="Estado" @bind:after="Cargar">
+        <option value="">Todos los estados</option>
+        @foreach (var e in new[] { EstadoStock.Disponible, EstadoStock.ProximoCaducar, EstadoStock.Caducado })
+        {
+            <option value="@e">@Textos.Nombre(e)</option>
+        }
+    </select>
+    <input class="entrada" placeholder="Filtrar por producto o lote…" @bind="_texto" @bind:event="oninput" />
+</div>
+
+@if (_error is not null)
+{
+    <div class="alerta alerta-error">@_error</div>
+}
+else if (_stock is null)
+{
+    <div class="cargando"><div class="spinner"></div></div>
+}
+else
+{
+    var filas = Filtrar(_stock).ToList();
+    <div class="tarjeta sin-relleno">
+        <div class="tabla-contenedor">
+            <table class="tabla">
+                <thead>
+                    <tr><th>Producto</th><th>Ubicación</th><th>Lote</th><th>Caducidad</th><th class="num">Cantidad</th><th>Estado</th></tr>
+                </thead>
+                <tbody>
+                    @if (filas.Count == 0)
+                    {
+                        <tr><td colspan="6" class="texto-suave centrado">No hay stock con estos filtros.</td></tr>
+                    }
+                    @foreach (var s in filas)
+                    {
+                        <tr>
+                            <td>@s.ProductoNombre</td>
+                            <td>@s.UbicacionNombre <span class="texto-suave">· @Textos.Nombre(s.UbicacionTipo)</span></td>
+                            <td>@(s.NumeroLote ?? "—")</td>
+                            <td>@Textos.Fecha(s.FechaCaducidad)</td>
+                            <td class="num">@Textos.Cantidad(s.Cantidad) <span class="texto-suave">@Textos.Nombre(s.UnidadMedida)</span></td>
+                            <td><span class="etiqueta @Textos.Clase(s.Estado)">@Textos.Nombre(s.Estado)</span></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}
+
+@if (_movimiento is not null)
+{
+    <div class="modal-fondo" @onclick="() => _movimiento = null">
+        <div class="modal-caja" @onclick:stopPropagation>
+            <div class="modal-cabecera">
+                <h2>Nuevo movimiento</h2>
+                <button class="boton-icono" @onclick="() => _movimiento = null" aria-label="Cerrar"><Icono Nombre="cerrar" /></button>
+            </div>
+
+            <div class="selector-tipo">
+                @foreach (var t in Enum.GetValues<TipoMovimiento>())
+                {
+                    <button class="@(_movimiento.Tipo == t ? "activo" : "")" @onclick="() => _movimiento.Tipo = t">@Textos.Nombre(t)</button>
+                }
+            </div>
+            <p class="texto-suave ayuda">@Ayuda(_movimiento.Tipo)</p>
+
+            <label class="campo">
+                <span>Producto</span>
+                <select class="entrada" @bind="_movimiento.ProductoId">
+                    <option value="">Elige un producto…</option>
+                    @foreach (var p in _productos)
+                    {
+                        <option value="@p.Id">@p.Nombre</option>
+                    }
+                </select>
+            </label>
+
+            @if (_movimiento.Tipo != TipoMovimiento.Entrada && !(_movimiento.Tipo == TipoMovimiento.Ajuste && _movimiento.AjustePositivo))
+            {
+                <label class="campo">
+                    <span>@(_movimiento.Tipo == TipoMovimiento.Ajuste ? "Ubicación" : "Desde")</span>
+                    <SelectorUbicacion Ubicaciones="_ubicaciones" @bind-Valor="_movimiento.OrigenId" />
+                </label>
+            }
+            @if (_movimiento.Tipo is TipoMovimiento.Entrada or TipoMovimiento.Transferencia || (_movimiento.Tipo == TipoMovimiento.Ajuste && _movimiento.AjustePositivo))
+            {
+                <label class="campo">
+                    <span>@(_movimiento.Tipo == TipoMovimiento.Ajuste ? "Ubicación" : "Hacia")</span>
+                    <SelectorUbicacion Ubicaciones="_ubicaciones" @bind-Valor="_movimiento.DestinoId" />
+                </label>
+            }
+            @if (_movimiento.Tipo == TipoMovimiento.Ajuste)
+            {
+                <label class="campo-check">
+                    <input type="checkbox" @bind="_movimiento.AjustePositivo" /> Hay más de lo registrado (ajuste positivo)
+                </label>
+            }
+
+            <div class="fila-campos">
+                <label class="campo">
+                    <span>Cantidad</span>
+                    <input type="number" min="0" step="any" class="entrada" @bind="_movimiento.Cantidad" />
+                </label>
+                <label class="campo">
+                    <span>Lote @(_movimiento.Tipo == TipoMovimiento.Entrada ? "" : "(opcional)")</span>
+                    <input class="entrada" @bind="_movimiento.Lote" />
+                </label>
+                @if (_movimiento.Tipo == TipoMovimiento.Entrada || (_movimiento.Tipo == TipoMovimiento.Ajuste && _movimiento.AjustePositivo))
+                {
+                    <label class="campo">
+                        <span>Caducidad</span>
+                        <input type="date" class="entrada" @bind="_movimiento.Caducidad" />
+                    </label>
+                }
+            </div>
+
+            @if (_movimiento.Tipo == TipoMovimiento.Entrada)
+            {
+                <label class="campo">
+                    <span>Procedencia</span>
+                    <input class="entrada" placeholder="Proveedor, donación, farmacia…" @bind="_movimiento.Procedencia" />
+                </label>
+            }
+            <label class="campo">
+                <span>Motivo @(_movimiento.Tipo is TipoMovimiento.Baja or TipoMovimiento.Ajuste ? "" : "(opcional)")</span>
+                <input class="entrada" @bind="_movimiento.Motivo" />
+            </label>
+
+            @if (_errorMovimiento is not null)
+            {
+                <div class="alerta alerta-error">@_errorMovimiento</div>
+            }
+
+            <div class="modal-acciones">
+                <button class="boton" @onclick="() => _movimiento = null">Cancelar</button>
+                <button class="boton boton-primario" disabled="@_guardando" @onclick="GuardarMovimiento">
+                    @(_guardando ? "Guardando…" : "Registrar")
+                </button>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    [SupplyParameterFromQuery(Name = "estado")] public string? EstadoQuery { get; set; }
+
+    private class FormMovimiento
+    {
+        public TipoMovimiento Tipo { get; set; } = TipoMovimiento.Entrada;
+        public Guid? ProductoId { get; set; }
+        public Guid? OrigenId { get; set; }
+        public Guid? DestinoId { get; set; }
+        public decimal Cantidad { get; set; }
+        public string? Lote { get; set; }
+        public DateOnly? Caducidad { get; set; }
+        public string? Procedencia { get; set; }
+        public string? Motivo { get; set; }
+        public bool AjustePositivo { get; set; }
+    }
+
+    private List<ItemStockDto>? _stock;
+    private List<UbicacionDto> _ubicaciones = [];
+    private List<ProductoDto> _productos = [];
+    private string? _error;
+    private string? _mensaje;
+    private string _texto = "";
+    private string FiltroUbicacion { get; set; } = "";
+    private string Estado { get; set; } = "";
+
+    private FormMovimiento? _movimiento;
+    private string? _errorMovimiento;
+    private bool _guardando;
+
+    protected override async Task OnInitializedAsync()
+    {
+        Estado = Enum.TryParse<EstadoStock>(EstadoQuery, out var e) ? e.ToString() : "";
+        try
+        {
+            _ubicaciones = await Api.UbicacionesAsync();
+            await Cargar();
+        }
+        catch (ErrorApi ex) { _error = ex.Message; }
+    }
+
+    private async Task Cargar()
+    {
+        try
+        {
+            _stock = await Api.StockAsync(
+                Guid.TryParse(FiltroUbicacion, out var u) ? u : null,
+                estado: Enum.TryParse<EstadoStock>(Estado, out var e) ? e : null);
+            _error = null;
+        }
+        catch (ErrorApi ex) { _error = ex.Message; }
+    }
+
+    private IEnumerable<ItemStockDto> Filtrar(IEnumerable<ItemStockDto> stock) =>
+        string.IsNullOrWhiteSpace(_texto) ? stock : stock.Where(s =>
+            s.ProductoNombre.Contains(_texto, StringComparison.OrdinalIgnoreCase) ||
+            (s.NumeroLote?.Contains(_texto, StringComparison.OrdinalIgnoreCase) ?? false));
+
+    private async Task AbrirMovimiento()
+    {
+        _mensaje = null;
+        _errorMovimiento = null;
+        _movimiento = new FormMovimiento();
+        if (_productos.Count == 0)
+        {
+            try { _productos = await Api.ProductosAsync(); }
+            catch (ErrorApi ex) { _errorMovimiento = ex.Message; }
+        }
+    }
+
+    private async Task GuardarMovimiento()
+    {
+        var m = _movimiento!;
+        if (m.ProductoId is null) { _errorMovimiento = "Elige un producto."; return; }
+
+        var esAjustePositivo = m.Tipo == TipoMovimiento.Ajuste && m.AjustePositivo;
+        var req = new CrearMovimientoRequest(
+            Tipo: m.Tipo,
+            ProductoId: m.ProductoId.Value,
+            Cantidad: m.Cantidad,
+            OrigenUbicacionId: m.Tipo == TipoMovimiento.Entrada || esAjustePositivo ? null : m.OrigenId,
+            DestinoUbicacionId: m.Tipo is TipoMovimiento.Entrada or TipoMovimiento.Transferencia || esAjustePositivo ? m.DestinoId : null,
+            NumeroLote: string.IsNullOrWhiteSpace(m.Lote) ? null : m.Lote.Trim(),
+            NumeroSerie: null,
+            FechaCaducidad: m.Tipo == TipoMovimiento.Entrada || esAjustePositivo ? m.Caducidad : null,
+            Procedencia: m.Procedencia,
+            Motivo: m.Motivo,
+            Observaciones: null,
+            AjustePositivo: m.AjustePositivo);
+
+        _guardando = true;
+        try
+        {
+            var registrados = await Api.RegistrarMovimientoAsync(req);
+            _movimiento = null;
+            _mensaje = registrados.Count == 1
+                ? $"{Textos.Nombre(req.Tipo)} registrada: {Textos.Cantidad(registrados[0].Cantidad)} de {registrados[0].ProductoNombre}."
+                : $"{Textos.Nombre(req.Tipo)} registrada en {registrados.Count} lotes (primero el que caduca antes).";
+            await Cargar();
+        }
+        catch (ErrorApi ex) { _errorMovimiento = ex.Message; }
+        finally { _guardando = false; }
+    }
+
+    private static string Ayuda(TipoMovimiento t) => t switch
+    {
+        TipoMovimiento.Entrada => "Llega material nuevo (pedido, donación…) a una ubicación.",
+        TipoMovimiento.Salida => "Material consumido. Si no indicas lote, se usa primero el que caduca antes.",
+        TipoMovimiento.Transferencia => "Mover material entre ubicaciones (p. ej. del almacén a un botiquín).",
+        TipoMovimiento.Ajuste => "Corregir el stock tras un recuento. Indica el motivo.",
+        TipoMovimiento.Baja => "Retirar material caducado o dañado. Indica el motivo.",
+        _ => "",
+    };
+}

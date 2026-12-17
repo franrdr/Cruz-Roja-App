@@ -1,0 +1,21 @@
+<select class="entrada" value="@Valor" @onchange="Cambiar">
+    <option value="">Elige una ubicación…</option>
+    @foreach (var grupo in Ubicaciones.GroupBy(u => u.Tipo).OrderBy(g => g.Key))
+    {
+        <optgroup label="@Textos.Nombre(grupo.Key)">
+            @foreach (var u in grupo)
+            {
+                <option value="@u.Id">@u.Nombre</option>
+            }
+        </optgroup>
+    }
+</select>
+
+@code {
+    [Parameter, EditorRequired] public IReadOnlyList<UbicacionDto> Ubicaciones { get; set; } = [];
+    [Parameter] public Guid? Valor { get; set; }
+    [Parameter] public EventCallback<Guid?> ValorChanged { get; set; }
+
+    private Task Cambiar(ChangeEventArgs e) =>
+        ValorChanged.InvokeAsync(Guid.TryParse(e.Value?.ToString(), out var id) ? id : null);
+}

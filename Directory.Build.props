@@ -1,0 +1,9 @@
+<Project>
+  <PropertyGroup>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <Company>Cruz Roja - Socorros y Emergencias</Company>
+    <Product>Cruz Roja SyE</Product>
+  </PropertyGroup>
+</Project>

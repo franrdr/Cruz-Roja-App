@@ -1,0 +1,94 @@
+@page "/productos"
+@inject ApiClient Api
+
+<PageTitle>Productos · Cruz Roja SyE</PageTitle>
+
+<div class="cabecera-pagina">
+    <div>
+        <h1>Productos</h1>
+        <p class="texto-suave">Catálogo de medicamentos y material. Busca por nombre, principio activo, CN o código de barras.</p>
+    </div>
+</div>
+
+<div class="filtros">
+    <input class="entrada entrada-busqueda" placeholder="Buscar…" @bind="_texto" @bind:event="oninput" @bind:after="Buscar" />
+    <select class="entrada" @bind="Tipo" @bind:after="Buscar">
+        <option value="">Todos los tipos</option>
+        @foreach (var t in Enum.GetValues<TipoProducto>())
+        {
+            <option value="@t">@Textos.Nombre(t)</option>
+        }
+    </select>
+</div>
+
+@if (_error is not null)
+{
+    <div class="alerta alerta-error">@_error</div>
+}
+else if (_productos is null)
+{
+    <div class="cargando"><div class="spinner"></div></div>
+}
+else
+{
+    <div class="tarjeta sin-relleno">
+        <div class="tabla-contenedor">
+            <table class="tabla">
+                <thead><tr><th>Nombre</th><th>Tipo</th><th>Categoría</th><th>Unidad</th><th class="num">Mínimo</th><th></th></tr></thead>
+                <tbody>
+                    @if (_productos.Count == 0)
+                    {
+                        <tr><td colspan="6" class="texto-suave centrado">No se ha encontrado ningún producto.</td></tr>
+                    }
+                    @foreach (var p in _productos)
+                    {
+                        <tr>
+                            <td>
+                                <strong>@p.Nombre</strong>
+                                @if (!string.IsNullOrEmpty(p.PrincipioActivo))
+                                {
+                                    <div class="texto-suave">@p.PrincipioActivo</div>
+                                }
+                            </td>
+                            <td>@Textos.Nombre(p.Tipo)</td>
+                            <td>@(p.CategoriaNombre ?? "—")</td>
+                            <td>@Textos.Nombre(p.UnidadMedida)</td>
+                            <td class="num">@(p.StockMinimoGeneral is { } m ? Textos.Cantidad(m) : "—")</td>
+                            <td>@if (p.RequiereFrio) { <span class="etiqueta etiqueta-frio">Frío</span> }</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}
+
+@code {
+    private List<ProductoDto>? _productos;
+    private string? _error;
+    private string _texto = "";
+    private string Tipo { get; set; } = "";
+    private CancellationTokenSource? _retardo;
+
+    protected override Task OnInitializedAsync() => Cargar();
+
+    private async Task Buscar()
+    {
+        // Espera a que se deje de escribir para no lanzar una búsqueda por tecla.
+        _retardo?.Cancel();
+        _retardo = new CancellationTokenSource();
+        try { await Task.Delay(250, _retardo.Token); }
+        catch (TaskCanceledException) { return; }
+        await Cargar();
+    }
+
+    private async Task Cargar()
+    {
+        try
+        {
+            _productos = await Api.ProductosAsync(_texto, Enum.TryParse<TipoProducto>(Tipo, out var t) ? t : null);
+            _error = null;
+        }
+        catch (ErrorApi e) { _error = e.Message; }
+    }
+}

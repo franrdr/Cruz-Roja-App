@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#1a1a1a" />
+    <base href="/" />
+    <ResourcePreloader />
+    <link rel="stylesheet" href="@Assets["_content/CruzRojaSyE.UI/app.css"]" />
+    <link rel="stylesheet" href="@Assets["CruzRojaSyE.Web.styles.css"]" />
+    <ImportMap />
+    <link rel="icon" type="image/png" href="_content/CruzRojaSyE.UI/favicon.png" />
+    <HeadOutlet @rendermode="Modo" />
+</head>
+
+<body>
+    <Routes @rendermode="Modo" />
+    <ReconnectModal />
+    <script src="@Assets["_framework/blazor.web.js"]"></script>
+</body>
+
+</html>
+
+@code {
+    // Sin prerenderizado: la sesión vive en el circuito interactivo.
+    private static readonly IComponentRenderMode Modo = new InteractiveServerRenderMode(prerender: false);
+}

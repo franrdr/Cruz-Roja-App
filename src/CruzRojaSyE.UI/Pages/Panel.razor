@@ -1,0 +1,117 @@
+@page "/"
+@inject ApiClient Api
+@inject SesionService Sesion
+
+<PageTitle>Panel principal · Cruz Roja SyE</PageTitle>
+
+<div class="cabecera-pagina">
+    <div>
+        <h1>Panel principal</h1>
+        <p class="texto-suave">Hola, @Sesion.Usuario?.NombreCompleto. Este es el estado del material y los servicios.</p>
+    </div>
+</div>
+
+@if (_error is not null)
+{
+    <div class="alerta alerta-error">@_error</div>
+}
+else if (_resumen is null)
+{
+    <div class="cargando"><div class="spinner"></div></div>
+}
+else
+{
+    <div class="indicadores">
+        <a class="indicador" href="productos">
+            <span class="indicador-titulo">Productos en stock</span>
+            <span class="indicador-valor">@_resumen.TotalProductos</span>
+        </a>
+        <a class="indicador @(_resumen.ProximosACaducar > 0 ? "indicador-aviso" : "")" href="almacen?estado=ProximoCaducar">
+            <span class="indicador-titulo">Próximos a caducar</span>
+            <span class="indicador-valor">@_resumen.ProximosACaducar</span>
+        </a>
+        <a class="indicador @(_resumen.Caducados > 0 ? "indicador-peligro" : "")" href="almacen?estado=Caducado">
+            <span class="indicador-titulo">Lotes caducados</span>
+            <span class="indicador-valor">@_resumen.Caducados</span>
+        </a>
+        <div class="indicador @(_resumen.ProductosStockBajo > 0 ? "indicador-aviso" : "")">
+            <span class="indicador-titulo">Productos con stock bajo</span>
+            <span class="indicador-valor">@_resumen.ProductosStockBajo</span>
+        </div>
+        <a class="indicador" href="vehiculos">
+            <span class="indicador-titulo">Vehículos operativos</span>
+            <span class="indicador-valor">@_resumen.VehiculosOperativos<small> / @_resumen.VehiculosTotales</small></span>
+        </a>
+        <a class="indicador" href="servicios">
+            <span class="indicador-titulo">Servicios próximos 7 días</span>
+            <span class="indicador-valor">@_resumen.ServiciosProximos</span>
+        </a>
+    </div>
+
+    <div class="rejilla-2">
+        <section class="tarjeta">
+            <h2><Icono Nombre="aviso" Tamano="18" /> Caducidades</h2>
+            @if (_resumen.AlertasCaducidad.Count == 0)
+            {
+                <p class="texto-suave">No hay lotes caducados ni próximos a caducar.</p>
+            }
+            else
+            {
+                <div class="tabla-contenedor">
+                    <table class="tabla">
+                        <thead><tr><th>Producto</th><th>Ubicación</th><th>Lote</th><th>Caduca</th><th class="num">Cant.</th></tr></thead>
+                        <tbody>
+                            @foreach (var a in _resumen.AlertasCaducidad)
+                            {
+                                <tr>
+                                    <td>@a.ProductoNombre</td>
+                                    <td>@a.UbicacionNombre</td>
+                                    <td>@(a.NumeroLote ?? "—")</td>
+                                    <td><span class="etiqueta @Textos.Clase(a.Estado)">@Textos.Fecha(a.FechaCaducidad)</span></td>
+                                    <td class="num">@Textos.Cantidad(a.Cantidad)</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </section>
+
+        <section class="tarjeta">
+            <h2><Icono Nombre="almacen" Tamano="18" /> Stock bajo</h2>
+            @if (_resumen.StockBajo.Count == 0)
+            {
+                <p class="texto-suave">Todos los productos están por encima de su mínimo.</p>
+            }
+            else
+            {
+                <div class="tabla-contenedor">
+                    <table class="tabla">
+                        <thead><tr><th>Producto</th><th class="num">Hay</th><th class="num">Mínimo</th></tr></thead>
+                        <tbody>
+                            @foreach (var s in _resumen.StockBajo)
+                            {
+                                <tr>
+                                    <td>@s.ProductoNombre</td>
+                                    <td class="num"><strong class="texto-peligro">@Textos.Cantidad(s.Total)</strong></td>
+                                    <td class="num">@Textos.Cantidad(s.Minimo)</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </section>
+    </div>
+}
+
+@code {
+    private ResumenPanelDto? _resumen;
+    private string? _error;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try { _resumen = await Api.ResumenPanelAsync(); }
+        catch (ErrorApi e) { _error = e.Message; }
+    }
+}

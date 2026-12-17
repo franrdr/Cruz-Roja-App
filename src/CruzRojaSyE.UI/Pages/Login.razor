@@ -1,0 +1,64 @@
+@page "/login"
+@layout LayoutVacio
+@inject SesionService Sesion
+@inject NavigationManager Nav
+
+<div class="login-fondo">
+    <div class="login-tarjeta">
+        <div class="login-cabecera">
+            <LogoCruz Tamano="56" />
+            <h1>Cruz Roja SyE</h1>
+            <p>Socorros y Emergencias</p>
+        </div>
+
+        <EditForm Model="_modelo" OnValidSubmit="Entrar" FormName="login">
+            <DataAnnotationsValidator />
+            <label class="campo">
+                <span>Email</span>
+                <InputText @bind-Value="_modelo.Email" type="email" autocomplete="username" class="entrada" />
+                <ValidationMessage For="() => _modelo.Email" />
+            </label>
+            <label class="campo">
+                <span>Contraseña</span>
+                <InputText @bind-Value="_modelo.Password" type="password" autocomplete="current-password" class="entrada" />
+                <ValidationMessage For="() => _modelo.Password" />
+            </label>
+
+            @if (_error is not null)
+            {
+                <div class="alerta alerta-error" role="alert">@_error</div>
+            }
+
+            <button type="submit" class="boton boton-primario boton-ancho" disabled="@_enviando">
+                @(_enviando ? "Entrando…" : "Iniciar sesión")
+            </button>
+        </EditForm>
+    </div>
+</div>
+
+@code {
+    [SupplyParameterFromQuery(Name = "volver")] public string? Volver { get; set; }
+
+    private class Modelo
+    {
+        [System.ComponentModel.DataAnnotations.Required(ErrorMessage = "Escribe tu email.")]
+        [System.ComponentModel.DataAnnotations.EmailAddress(ErrorMessage = "El email no es válido.")]
+        public string Email { get; set; } = "";
+
+        [System.ComponentModel.DataAnnotations.Required(ErrorMessage = "Escribe tu contraseña.")]
+        public string Password { get; set; } = "";
+    }
+
+    private readonly Modelo _modelo = new();
+    private string? _error;
+    private bool _enviando;
+
+    private async Task Entrar()
+    {
+        _enviando = true;
+        _error = await Sesion.IniciarAsync(_modelo.Email.Trim(), _modelo.Password);
+        _enviando = false;
+        if (_error is null)
+            Nav.NavigateTo(string.IsNullOrEmpty(Volver) || Volver.Contains("//") ? "" : Volver);
+    }
+}
