@@ -60,7 +60,7 @@ jobs:
       - name: Instalar MAUI para Windows
         run: dotnet workload install maui-windows
       - name: Compilar
-        run: dotnet build src/CruzRojaSyE.App -f net10.0-windows10.0.19041.0 -c Release
+        run: dotnet build src/CruzRojaSyE.App -c Release -p:TargetFrameworks=net10.0-windows10.0.19041.0
 
   apple:
     name: App iOS y macOS
@@ -72,7 +72,8 @@ jobs:
           global-json-file: global.json
       - name: Instalar MAUI para iOS y Mac Catalyst
         run: dotnet workload install maui-ios maui-maccatalyst
+      # Solo se compila cada plataforma en su máquina (si no, la restauración pide todas las cargas de trabajo).
       - name: Compilar Mac Catalyst
-        run: dotnet build src/CruzRojaSyE.App -f net10.0-maccatalyst -c Debug
+        run: dotnet build src/CruzRojaSyE.App -c Debug -p:TargetFrameworks=net10.0-maccatalyst
       - name: Compilar iOS (simulador, sin firma)
-        run: dotnet build src/CruzRojaSyE.App -f net10.0-ios -c Debug -p:RuntimeIdentifier=iossimulator-arm64
+        run: dotnet build src/CruzRojaSyE.App -c Debug -p:TargetFrameworks=net10.0-ios -p:RuntimeIdentifier=iossimulator-arm64
