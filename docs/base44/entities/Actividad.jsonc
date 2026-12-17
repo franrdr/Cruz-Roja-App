@@ -1,0 +1,19 @@
+{
+  "name": "Actividad",
+  "type": "object",
+  "properties": {
+    "tipo": { "type": "string", "enum": ["asistencia","formacion","evento","ejercicio","mantenimiento","reunion","otro"], "description": "Tipo de actividad" },
+    "titulo": { "type": "string", "description": "Título de la actividad" },
+    "descripcion": { "type": "string", "description": "Descripción detallada" },
+    "fecha_inicio": { "type": "string", "format": "date-time", "description": "Fecha y hora de inicio" },
+    "fecha_fin": { "type": "string", "format": "date-time", "description": "Fecha y hora de fin" },
+    "ubicacion": { "type": "string", "description": "Ubicación de la actividad" },
+    "responsable": { "type": "string", "description": "Responsable de la actividad" },
+    "participantes": { "type": "number", "description": "Número de participantes" },
+    "estado": { "type": "string", "enum": ["planificada","en_curso","completada","cancelada"], "default": "planificada", "description": "Estado de la actividad" },
+    "vehiculos_utilizados": { "type": "array", "items": { "type": "string" }, "description": "IDs de vehículos utilizados" },
+    "material_utilizado": { "type": "string", "description": "Descripción del material utilizado" },
+    "observaciones": { "type": "string", "description": "Observaciones finales" }
+  },
+  "required": ["tipo","titulo","fecha_inicio"]
+}

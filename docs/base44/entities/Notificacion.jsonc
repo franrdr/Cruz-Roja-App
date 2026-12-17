@@ -1,0 +1,17 @@
+{
+  "name": "Notificacion",
+  "type": "object",
+  "properties": {
+    "tipo": { "type": "string", "enum": ["atencion_registrada","general","sistema"], "default": "atencion_registrada", "description": "Tipo de notificación" },
+    "titulo": { "type": "string", "description": "Título breve de la notificación" },
+    "mensaje": { "type": "string", "description": "Mensaje descriptivo de la notificación" },
+    "servicio_id": { "type": "string", "description": "ID del servicio relacionado" },
+    "servicio_titulo": { "type": "string", "description": "Título del servicio relacionado" },
+    "atencion_id": { "type": "string", "description": "ID de la atención relacionada" },
+    "paciente_nombre": { "type": "string", "description": "Nombre del paciente de la atención" },
+    "destinatario_nombre": { "type": "string", "description": "Nombre del coordinador del servicio destinatario" },
+    "destinatarios_roles": { "type": "array", "items": { "type": "string", "enum": ["admin","gestor","autorizado","basico"] }, "description": "Roles destinatarios de la notificación (broadcast)" },
+    "leida": { "type": "boolean", "default": false, "description": "Indica si la notificación ha sido leída/cerrada" }
+  },
+  "required": ["titulo","mensaje"]
+}

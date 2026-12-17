@@ -1,0 +1,17 @@
+{
+  "name": "ItemStock",
+  "type": "object",
+  "properties": {
+    "producto_id": { "type": "string", "description": "ID del producto" },
+    "ubicacion_tipo": { "type": "string", "enum": ["almacen","vehiculo","botiquin"], "description": "Tipo de ubicación" },
+    "ubicacion_id": { "type": "string", "description": "ID de la ubicación (vehículo o botiquín)" },
+    "ubicacion_nombre": { "type": "string", "description": "Nombre de la ubicación" },
+    "numero_lote": { "type": "string", "description": "Número de lote" },
+    "numero_serie": { "type": "string", "description": "Número de serie" },
+    "fecha_caducidad": { "type": "string", "format": "date", "description": "Fecha de caducidad" },
+    "cantidad": { "type": "number", "description": "Cantidad disponible" },
+    "fecha_entrada": { "type": "string", "format": "date", "description": "Fecha de entrada al stock" },
+    "estado": { "type": "string", "enum": ["disponible","proximo_caducar","caducado","retirado"], "default": "disponible", "description": "Estado del item" }
+  },
+  "required": ["producto_id","ubicacion_tipo","cantidad"]
+}

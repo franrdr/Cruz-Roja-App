@@ -1,0 +1,34 @@
+{
+  "name": "Botiquin",
+  "type": "object",
+  "properties": {
+    "nombre": { "type": "string", "description": "Identificación del botiquín" },
+    "ubicacion": { "type": "string", "description": "Ubicación física del botiquín" },
+    "tipo": { "type": "string", "enum": ["basico","avanzado","emergencias","portatil"], "description": "Tipo de botiquín" },
+    "responsable": { "type": "string", "description": "Responsable del botiquín" },
+    "ultima_revision": { "type": "string", "format": "date", "description": "Fecha última revisión" },
+    "proximo_revision": { "type": "string", "format": "date", "description": "Fecha próxima revisión" },
+    "revisado_por": { "type": "string", "description": "Usuario que realizó última revisión" },
+    "estado": { "type": "string", "enum": ["completo","revision_pendiente","incompleto"], "default": "completo", "description": "Estado del botiquín" },
+    "tiene_ampulario": { "type": "boolean", "default": false, "description": "Indica si el botiquín incluye un ampulario con medicación" },
+    "organizacion": { "type": "array", "items": { "type": "string", "enum": ["ampulario","desa"] }, "description": "Apartados de organización interna del botiquín" },
+    "compartimentos": {
+      "type": "array",
+      "items": { "type": "object", "properties": {
+        "nombre": { "type": "string", "description": "Nombre del compartimento o bolsillo" },
+        "descripcion": { "type": "string", "description": "Descripción del compartimento" }
+      } },
+      "description": "Compartimentos y bolsillos donde se organiza el material del botiquín"
+    },
+    "material_organizacion": {
+      "type": "array",
+      "items": { "type": "object", "properties": {
+        "nombre": { "type": "string", "description": "Nombre del material" },
+        "compartimento": { "type": "string", "description": "Compartimento donde se guarda" },
+        "cantidad": { "type": "number", "description": "Cantidad prevista" }
+      } },
+      "description": "Material del botiquín organizado por compartimentos"
+    }
+  },
+  "required": ["nombre","ubicacion","tipo"]
+}

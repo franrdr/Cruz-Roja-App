@@ -1,0 +1,14 @@
+{
+  "name": "PuntoMapaServicio",
+  "type": "object",
+  "properties": {
+    "servicio_id": { "type": "string", "description": "ID del servicio preventivo asociado" },
+    "latitud": { "type": "number", "description": "Latitud del punto" },
+    "longitud": { "type": "number", "description": "Longitud del punto" },
+    "nombre": { "type": "string", "description": "Nombre identificativo del punto" },
+    "tipo_unidad": { "type": "string", "enum": ["ambulancia","uvr","personal","puesto_fijo","vehiculo_apoyo","otro"], "description": "Tipo de unidad en el punto" },
+    "organizacion": { "type": "string", "enum": ["cruz_roja","policia_local","policia_nacional","guardia_civil","ges","bomberos","proteccion_civil","samu","otra"], "default": "cruz_roja", "description": "Organización a la que pertenece el punto" },
+    "descripcion": { "type": "string", "description": "Descripción del punto" }
+  },
+  "required": ["servicio_id","latitud","longitud"]
+}

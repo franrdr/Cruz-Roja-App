@@ -1,0 +1,18 @@
+{
+  // Nota: Base44 añade implícitamente id, email, full_name y role (admin/user) a esta entidad.
+  "name": "User",
+  "type": "object",
+  "properties": {
+    "tipo_usuario": { "type": "string", "enum": ["medico","enfermero","farmaceutico","tecnico","voluntario"], "description": "Tipo de profesional según formación" },
+    "nivel_permiso": { "type": "string", "enum": ["gestor","autorizado","basico"], "default": "basico", "description": "Nivel de permisos en el sistema" },
+    "telefono": { "type": "string", "description": "Teléfono de contacto" },
+    "numero_colegiado": { "type": "string", "description": "Número de colegiado si aplica" },
+    "alertas_caducidad": { "type": "boolean", "default": true, "description": "Activar alertas de caducidad" },
+    "dias_alerta_caducidad": { "type": "number", "default": 30, "description": "Días de anticipación para alertas" },
+    "alertas_stock_bajo": { "type": "boolean", "default": true, "description": "Activar alertas de stock bajo" },
+    "alertas_revision_vehiculos": { "type": "boolean", "default": true, "description": "Activar alertas de revisión de vehículos" },
+    "alertas_revision_botiquines": { "type": "boolean", "default": true, "description": "Activar alertas de revisión de botiquines" },
+    "notificaciones_email": { "type": "boolean", "default": false, "description": "Recibir notificaciones por email" }
+  },
+  "required": ["tipo_usuario","telefono","numero_colegiado"]
+}

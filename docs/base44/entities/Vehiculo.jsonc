@@ -1,0 +1,15 @@
+{
+  "name": "Vehiculo",
+  "type": "object",
+  "properties": {
+    "nombre": { "type": "string", "description": "Identificación del vehículo" },
+    "tipo": { "type": "string", "enum": ["ambulancia_svb","ambulancia_sva","vehiculo_logistico","vehiculo_intervencion_rapida","vehiculo_rescate","vehiculo_transporte_adaptado","vehiculo_transporte"], "description": "Tipo de vehículo" },
+    "matricula": { "type": "string", "description": "Matrícula del vehículo" },
+    "indicativo": { "type": "string", "description": "Indicativo de radio" },
+    "base": { "type": "string", "description": "Base o destacamento asignado" },
+    "estado": { "type": "string", "enum": ["operativo","en_mantenimiento","fuera_servicio"], "default": "operativo", "description": "Estado operativo" },
+    "ultima_revision_material": { "type": "string", "format": "date", "description": "Fecha última revisión de material" },
+    "responsable_revision": { "type": "string", "description": "Usuario que realizó última revisión" }
+  },
+  "required": ["nombre","tipo"]
+}

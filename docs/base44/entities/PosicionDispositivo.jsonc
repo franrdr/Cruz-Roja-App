@@ -1,0 +1,13 @@
+{
+  "name": "PosicionDispositivo",
+  "type": "object",
+  "properties": {
+    "dispositivo_id": { "type": "string", "description": "ID único del dispositivo (generado localmente)" },
+    "usuario_nombre": { "type": "string", "description": "Nombre del usuario del dispositivo" },
+    "latitud": { "type": "number", "description": "Latitud actual del dispositivo" },
+    "longitud": { "type": "number", "description": "Longitud actual del dispositivo" },
+    "ultima_actualizacion": { "type": "string", "format": "date-time", "description": "Fecha y hora de la última actualización de posición" },
+    "servicio_id": { "type": "string", "description": "ID del servicio en el que el dispositivo está activo (opcional)" }
+  },
+  "required": ["dispositivo_id","latitud","longitud"]
+}

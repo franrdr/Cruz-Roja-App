@@ -1,0 +1,18 @@
+{
+  "name": "Servicio",
+  "type": "object",
+  "properties": {
+    "tipo": { "type": "string", "enum": ["preventivo","ambulancia"], "description": "Tipo de servicio" },
+    "titulo": { "type": "string", "description": "Título del servicio" },
+    "descripcion": { "type": "string", "description": "Descripción del servicio" },
+    "fecha_inicio": { "type": "string", "format": "date-time", "description": "Fecha y hora de inicio" },
+    "fecha_fin": { "type": "string", "format": "date-time", "description": "Fecha y hora de fin" },
+    "ubicacion": { "type": "string", "description": "Ubicación del servicio" },
+    "responsable": { "type": "string", "description": "Responsable del servicio" },
+    "vehiculo_id": { "type": "string", "description": "ID del vehículo asignado" },
+    "personal_asignado": { "type": "string", "description": "Personal asignado" },
+    "estado": { "type": "string", "enum": ["planificado","en_curso","completado","cancelado"], "default": "planificado", "description": "Estado del servicio" },
+    "observaciones": { "type": "string", "description": "Observaciones" }
+  },
+  "required": ["tipo","titulo","fecha_inicio"]
+}

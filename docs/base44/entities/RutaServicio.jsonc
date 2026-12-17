@@ -1,0 +1,11 @@
+{
+  "name": "RutaServicio",
+  "type": "object",
+  "properties": {
+    "servicio_id": { "type": "string", "description": "ID del servicio preventivo asociado" },
+    "nombre": { "type": "string", "description": "Nombre identificativo de la ruta" },
+    "puntos": { "type": "array", "items": { "type": "string" }, "description": "Lista de coordenadas 'lat,lng'" },
+    "color": { "type": "string", "default": "#F23E5C", "description": "Color de la ruta en el mapa" }
+  },
+  "required": ["servicio_id","puntos"]
+}

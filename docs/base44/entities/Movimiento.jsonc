@@ -1,0 +1,19 @@
+{
+  "name": "Movimiento",
+  "type": "object",
+  "properties": {
+    "producto_id": { "type": "string", "description": "ID del producto" },
+    "tipo_movimiento": { "type": "string", "enum": ["entrada","salida","transferencia","ajuste","baja","revision"], "description": "Tipo de movimiento" },
+    "origen_tipo": { "type": "string", "enum": ["almacen","vehiculo","botiquin","proveedor"], "description": "Origen del movimiento" },
+    "origen_id": { "type": "string", "description": "ID del origen" },
+    "destino_tipo": { "type": "string", "enum": ["almacen","vehiculo","botiquin","baja"], "description": "Destino del movimiento" },
+    "destino_id": { "type": "string", "description": "ID del destino" },
+    "cantidad": { "type": "number", "description": "Cantidad movida" },
+    "numero_lote": { "type": "string", "description": "Número de lote" },
+    "numero_serie": { "type": "string", "description": "Número de serie" },
+    "motivo": { "type": "string", "description": "Motivo del movimiento" },
+    "autorizado_por": { "type": "string", "description": "Usuario que autorizó (si requiere)" },
+    "observaciones": { "type": "string", "description": "Observaciones adicionales" }
+  },
+  "required": ["producto_id","tipo_movimiento","cantidad"]
+}

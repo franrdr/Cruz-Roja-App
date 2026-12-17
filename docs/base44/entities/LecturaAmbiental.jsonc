@@ -1,0 +1,14 @@
+{
+  "name": "LecturaAmbiental",
+  "type": "object",
+  "properties": {
+    "ubicacion_tipo": { "type": "string", "enum": ["almacen","vehiculo"], "description": "Tipo de ubicación" },
+    "ubicacion_id": { "type": "string", "description": "ID de la ubicación (para vehículos específicos)" },
+    "temperatura": { "type": "number", "description": "Temperatura en grados Celsius" },
+    "humedad": { "type": "number", "description": "Humedad relativa en porcentaje" },
+    "fecha_lectura": { "type": "string", "format": "date-time", "description": "Fecha y hora de la lectura" },
+    "registrado_por": { "type": "string", "description": "Usuario que registró la lectura" },
+    "observaciones": { "type": "string", "description": "Observaciones adicionales" }
+  },
+  "required": ["ubicacion_tipo","temperatura","humedad"]
+}

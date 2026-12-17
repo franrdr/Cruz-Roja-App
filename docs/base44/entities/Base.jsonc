@@ -1,0 +1,16 @@
+{
+  "name": "Base",
+  "type": "object",
+  "properties": {
+    "nombre": { "type": "string", "description": "Nombre de la base o destacamento" },
+    "direccion": { "type": "string", "description": "Dirección completa" },
+    "telefono": { "type": "string", "description": "Teléfono de contacto" },
+    "email": { "type": "string", "format": "email", "description": "Email de contacto" },
+    "responsable": { "type": "string", "description": "Responsable de la base" },
+    "personal_total": { "type": "number", "description": "Número total de personal" },
+    "horario": { "type": "string", "description": "Horario de operación" },
+    "zona_cobertura": { "type": "string", "description": "Zona de cobertura" },
+    "notas": { "type": "string", "description": "Notas adicionales" }
+  },
+  "required": ["nombre","direccion"]
+}

@@ -1,0 +1,10 @@
+{
+  "name": "Sinonimo",
+  "type": "object",
+  "properties": {
+    "codigo_barras": { "type": "string", "description": "Código de barras alternativo o sinónimo" },
+    "producto_id": { "type": "string", "description": "ID del producto al que apunta este sinónimo" },
+    "producto_nombre": { "type": "string", "description": "Nombre del producto (cacheado para visualización)" }
+  },
+  "required": ["codigo_barras","producto_id"]
+}

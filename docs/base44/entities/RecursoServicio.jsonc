@@ -1,0 +1,15 @@
+{
+  "name": "RecursoServicio",
+  "type": "object",
+  "properties": {
+    "servicio_id": { "type": "string", "description": "ID del servicio asociado" },
+    "tipo": { "type": "string", "enum": ["personal","vehiculo","dotacion","otro"], "description": "Tipo de recurso" },
+    "organizacion": { "type": "string", "enum": ["cruz_roja","policia_local","policia_nacional","guardia_civil","ges","bomberos","proteccion_civil","samu","otra"], "default": "cruz_roja", "description": "Organización a la que pertenece el recurso" },
+    "nombre": { "type": "string", "description": "Nombre o identificación del recurso" },
+    "identificacion": { "type": "string", "description": "Identificador adicional (DNI, matrícula, nº serie)" },
+    "rol_funcion": { "type": "string", "description": "Rol o función del recurso (médico, DUE, técnico, etc.)" },
+    "cantidad": { "type": "number", "default": 1, "description": "Cantidad de unidades del recurso" },
+    "descripcion": { "type": "string", "description": "Descripción o detalles del recurso" }
+  },
+  "required": ["servicio_id","tipo","nombre"]
+}

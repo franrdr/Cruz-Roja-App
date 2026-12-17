@@ -1,0 +1,19 @@
+{
+  "name": "Producto",
+  "type": "object",
+  "properties": {
+    "nombre": { "type": "string", "description": "Nombre del producto" },
+    "tipo": { "type": "string", "enum": ["medicamento","material_sanitario","inventario","equipos"], "description": "Tipo de producto" },
+    "descripcion": { "type": "string", "description": "Descripción detallada" },
+    "codigo_nacional": { "type": "string", "description": "Código nacional del medicamento (CN)" },
+    "codigo_barras": { "type": "string", "description": "Código de barras del producto" },
+    "principio_activo": { "type": "string", "description": "Principio activo (para medicamentos)" },
+    "presentacion": { "type": "string", "description": "Presentación del producto" },
+    "fabricante": { "type": "string", "description": "Fabricante del producto" },
+    "unidad_medida": { "type": "string", "enum": ["unidades","cajas","frascos","ampollas","comprimidos","ml","gr"], "default": "unidades", "description": "Unidad de medida" },
+    "stock_minimo": { "type": "number", "description": "Stock mínimo recomendado" },
+    "requiere_frio": { "type": "boolean", "default": false, "description": "Requiere refrigeración" },
+    "categoria": { "type": "string", "enum": ["cardiovascular","respiratorio","analgesico","antibiotico","instrumental","vendaje","desinfeccion","diagnostico","otro"], "description": "Categoría del producto" }
+  },
+  "required": ["nombre","tipo"]
+}
